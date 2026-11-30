@@ -5,25 +5,42 @@ import Icon from "./Icon.astro";
 ---
 
 <section id="destination" class="relative bg-vert-chateau scroll-mt-20 texture-grain overflow-hidden">
-  <div class="grid sm:grid-cols-2 lg:grid-cols-3">
+  <div class="destination-pin bg-vert-chateau">
+  <!-- scène plein écran : la rangée de photos est centrée, puis le château l'envahit au défilement -->
+  <div class="destination-stage sm:h-svh flex items-center bg-vert-chateau">
+  <div class="destination-grid flex w-full h-[100vw] max-h-[80svh] sm:h-[70vh] sm:max-h-none">
+    {/* fontaine à gauche · château jour→nuit au milieu (seule photo sur mobile) · lustre à droite */}
     {venue.photos.slice(0, 3).map((photo, i) => (
       <div
         class:list={[
-          "destination-photo aspect-[4/5] sm:aspect-auto sm:h-[70vh] bg-kraft/20 flex items-center justify-center overflow-hidden",
-          i === 1 && "hidden sm:flex",
-          i === 2 && "hidden lg:flex",
+          "relative h-full bg-kraft/20 overflow-hidden",
+          i === 0 && "destination-side hidden sm:block sm:w-1/2 lg:w-1/3 shrink-0",
+          i === 1 && "flex-1",
+          i === 2 && "destination-side hidden lg:block lg:w-1/3 shrink-0",
         ]}
       >
-        {publicFileExists(photo.src) ? (
-          <img src={photo.src} alt={photo.alt} loading="lazy" decoding="async" class="w-full h-full object-cover" />
-        ) : (
-          <span class="text-ivoire/40 text-xs px-6 text-center">[ {photo.alt} ]</span>
-        )}
+        <div class="destination-photo absolute inset-0 flex items-center justify-center">
+          {publicFileExists(photo.src) ? (
+            <img src={photo.src} alt={photo.alt} loading="lazy" decoding="async" class:list={["w-full h-full object-cover", "night" in photo && "object-[center_75%] sm:object-bottom"]} />
+          ) : (
+            <span class="text-ivoire/40 text-xs px-6 text-center">[ {photo.alt} ]</span>
+          )}
+          {"night" in photo && photo.night && publicFileExists(photo.night) && (
+            <img
+              src={photo.night}
+              alt={photo.nightAlt}
+              loading="lazy"
+              decoding="async"
+              class="destination-night absolute inset-0 w-full h-full object-cover opacity-0"
+            />
+          )}
+        </div>
       </div>
     ))}
   </div>
+  </div>
 
-  <div class="px-6 sm:px-10 py-16 sm:py-20 text-center reveal">
+  <div class="px-6 sm:px-10 pt-10 sm:pt-20 text-center">
     <p class="eyebrow text-or-clair text-xs sm:text-base">La destination</p>
     <h2 class="font-serif text-4xl sm:text-6xl text-ivoire font-medium mt-3 max-w-2xl mx-auto">
       {venue.name}
@@ -40,7 +57,10 @@ import Icon from "./Icon.astro";
         {venue.instagramHandle}
       </a>
     )}
+  </div>
+  </div>
 
+  <div class="px-6 sm:px-10 pb-16 sm:pb-20 text-center reveal">
     <div class="mt-10 grid sm:grid-cols-3 gap-8 max-w-3xl mx-auto text-center text-ivoire/85 text-sm sm:text-base">
       <div class="reveal flex flex-col items-center gap-3" style="transition-delay:.05s">
         <Icon name="map-pin" class="w-11 h-11 sm:w-12 sm:h-12 text-or-clair" />
@@ -81,10 +101,49 @@ import Icon from "./Icon.astro";
   import gsap from "gsap";
   import { ScrollTrigger } from "gsap/ScrollTrigger";
 
+  gsap.registerPlugin(ScrollTrigger);
+
+  // château : la scène se fige à l'écran pendant le défilement —
+  // 1) le jour bien visible ; 2) fondu vers la nuit pendant que la fontaine et le lustre s'écrasent
+  // sur les côtés et que le château prend tout l'écran ; 3) la nuit plein écran tient, puis la page reprend
+  const pinBlock = document.querySelector<HTMLElement>(".destination-pin");
+  const stage = document.querySelector<HTMLElement>(".destination-stage");
+  const grid = document.querySelector<HTMLElement>(".destination-grid");
+  const night = document.querySelector<HTMLElement>(".destination-night");
+  const sides = document.querySelectorAll<HTMLElement>(".destination-side");
+  if (pinBlock && stage && grid && night) {
+    const mm = gsap.matchMedia();
+
+    // ordinateur / tablette : scène plein écran figée en haut, le château envahit l'écran
+    mm.add("(min-width: 640px)", () => {
+      gsap
+        .timeline({
+          scrollTrigger: { trigger: stage, start: "top top", end: "+=200%", pin: true, scrub: 0.6, anticipatePin: 1, invalidateOnRefresh: true },
+        })
+        .to({}, { duration: 0.3 }) // jour
+        .addLabel("bascule")
+        // la nuit arrive vite, avant que le cadre ne s'élargisse (sinon le jour se recadre en cours de route)
+        .to(night, { opacity: 1, duration: 0.2, ease: "power1.inOut" }, "bascule")
+        .to(sides, { width: 0, opacity: 0.3, duration: 0.45, ease: "power3.in" }, "bascule")
+        .fromTo(grid, { height: () => grid.offsetHeight }, { height: () => stage.clientHeight, duration: 0.45, ease: "power3.in" }, "bascule")
+        .to({}, { duration: 0.25 }); // nuit plein écran
+    });
+
+    // mobile : rien n'est figé, la section défile normalement. Le jour reste affiché tant que la photo
+    // monte dans l'écran, puis la nuit apparaît quand la photo arrive en haut (cadre fixe, sans zoom)
+    mm.add("(max-width: 639px)", () => {
+      gsap.fromTo(
+        night,
+        { opacity: 0 },
+        { opacity: 1, ease: "power1.inOut", scrollTrigger: { trigger: stage, start: "top 45%", end: "top 12%", scrub: 0.4 } }
+      );
+    });
+  }
+
   const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (!prefersReduced) {
-    gsap.registerPlugin(ScrollTrigger);
     document.querySelectorAll<HTMLElement>(".destination-photo").forEach((el) => {
+      if (el.querySelector(".destination-night")) return; // château : pas de zoom, on veut voir tout le lieu
       gsap.fromTo(
         el,
         { scale: 1.12 },

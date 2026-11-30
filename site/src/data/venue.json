@@ -17,8 +17,13 @@
   "parking": "Parking gratuit sur place, fléchage à l'arrivée le jour J.",
   "accessibility": "Accès de plain-pied pour le vin d'honneur et le dîner — merci de nous signaler tout besoin particulier via le formulaire de réponse.",
   "photos": [
-    { "src": "/images/chateau-facade.jpg", "alt": "Façade du Château de Nainville-les-Roches" },
-    { "src": "/images/chateau-jardins.jpg", "alt": "Jardins du château" },
-    { "src": "/images/chateau-details.jpg", "alt": "Détails d'architecture du château" }
+    { "src": "/images/chateau-jardins.jpg", "alt": "Fontaine dans les jardins du château" },
+    {
+      "src": "/images/chateau-jour.jpg",
+      "alt": "Château de Nainville-les-Roches de jour",
+      "night": "/images/chateau-nuit.jpg",
+      "nightAlt": "Château de Nainville-les-Roches illuminé de nuit"
+    },
+    { "src": "/images/chateau-details.jpg", "alt": "Lustre et détails d'architecture du château" }
   ]
 }

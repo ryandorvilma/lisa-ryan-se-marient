@@ -33,6 +33,7 @@ const CAPTION_FIXES: Record<string, string> = {
   PremiereAmour: "Premier amour",
   Retrouvaille: "Retrouvailles",
   Fiancaille: "Fiançailles",
+  Nous_portons_le_meme_nom: "Nous portons le même nom",
 };
 
 function humanizeCaption(raw: string): string {

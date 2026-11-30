@@ -7,9 +7,10 @@ const photographer = {
   instagram: "https://www.instagram.com/kekorangel/",
   instagramHandle: "@kekorangel",
   photos: [
-    { src: "/images/photographe-1.jpg", alt: "Photographie de Keko Rangel" },
-    { src: "/images/photographe-2.jpg", alt: "Photographie de Keko Rangel" },
-    { src: "/images/photographe-3.jpg", alt: "Photographie de Keko Rangel" },
+    // ordre web : 100 (mairie) → 120 (sortie confettis) → 133 (famille) ; mobile : 120 uniquement
+    { src: "/images/photographe-1.jpg", alt: "Lisa & Ryan à la mairie — photo Keko Rangel", visibility: "hidden sm:flex", position: "object-top" },
+    { src: "/images/photographe-2.jpg", alt: "Sortie sous les confettis — photo Keko Rangel", visibility: "flex" },
+    { src: "/images/photographe-3.jpg", alt: "Photo de famille — photo Keko Rangel", visibility: "hidden lg:flex", position: "object-top" },
   ],
 };
 ---
@@ -19,13 +20,12 @@ const photographer = {
     {photographer.photos.map((photo, i) => (
       <div
         class:list={[
-          "photographe-photo aspect-[4/5] sm:aspect-auto sm:h-[70vh] bg-kraft/20 flex items-center justify-center overflow-hidden",
-          i === 1 && "hidden sm:flex",
-          i === 2 && "hidden lg:flex",
+          "photographe-photo aspect-[4/5] sm:aspect-auto sm:h-[70vh] bg-kraft/20 items-center justify-center overflow-hidden",
+          photo.visibility,
         ]}
       >
         {publicFileExists(photo.src) ? (
-          <img src={photo.src} alt={photo.alt} loading="lazy" decoding="async" class="w-full h-full object-cover" />
+          <img src={photo.src} alt={photo.alt} loading="lazy" decoding="async" class:list={["w-full h-full object-cover", photo.position]} />
         ) : (
           <span class="text-ivoire/40 text-xs px-6 text-center">[ {photo.alt} ]</span>
         )}
