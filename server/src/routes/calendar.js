@@ -21,7 +21,7 @@ calendarRouter.get("/calendar.ics", (_req, res) => {
     `DTSTART:${formatICSDate(start.toISOString())}`,
     `DTEND:${formatICSDate(end.toISOString())}`,
     "SUMMARY:Mariage de Lisa & Ryan",
-    "DESCRIPTION:Cérémonie 16h30 (Église de Champcueil)\\, vin d'honneur 18h\\, dîner 19h30.",
+    "DESCRIPTION:Cérémonie 16h30 (Église de Champcueil)\\, vin d'honneur 18h\\, dîner 20h.",
     "LOCATION:Château de Nainville-les-Roches\\, 91750 Nainville-les-Roches",
     "END:VEVENT",
     "END:VCALENDAR",
