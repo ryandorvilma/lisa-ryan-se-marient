@@ -116,7 +116,7 @@ function renderRows(rows) {
         <td>${r.attending === "yes" ? `${r.adults} adulte(s)${r.children ? `, ${r.children} enfant(s)` : ""}${r.babies ? `, ${r.babies} bébé(s)` : ""}` : "—"}</td>
         <td>${participation}</td>
         <td>${diet}</td>
-        <td>${new Date(r.created_at + "Z").toLocaleDateString("fr-FR")}</td>
+        <td>${new Date(r.created_at.replace(" ", "T") + "Z").toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" })}</td>
         <td class="row-actions"><button type="button" data-edit="${r.id}">Modifier</button></td>
       </tr>`;
     })
